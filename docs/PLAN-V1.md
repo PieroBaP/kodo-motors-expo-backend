@@ -58,4 +58,3 @@ Facturación electrónica (SUNAT), WhatsApp real (API de Meta), reportes avanzad
 
 ## Reglas
 - Cada módulo sale con pruebas y Postman. Secretos solo en `.env`. Nada de datos reales en el repo.
-- Commits y push: el usuario lo pide en cada sesión (ver `CLAUDE.md`).
