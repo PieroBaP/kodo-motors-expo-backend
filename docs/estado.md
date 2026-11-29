@@ -148,4 +148,4 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 5. Concurrencia real: `npm run test:bd` (usa la base del `.env`; crea y borra sus propios datos).
 
 ## Cómo retomar
-`npm ci && npm test`, luego leer `CLAUDE.md` y `docs/SEGURIDAD.md`.
+`npm ci && npm test`, luego leer `docs/SEGURIDAD.md`.
