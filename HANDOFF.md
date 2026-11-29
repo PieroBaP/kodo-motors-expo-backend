@@ -21,11 +21,17 @@ Para retomar en otra sesión (nube o local). Fecha: 2026-11-27.
 3. `.env` desde `.env.example` (no se sube). `DB_PASSWORD` vacío se rechaza; `JWT_SECRET` ≥ 32 caracteres.
 4. `npm run usuarios:crear-admin`, luego `npm run dev` (puerto 4000).
 
-## Siguiente paso
-1. Sistema de gestión completo con la idea "Hack The Box" (plataforma de retos sobre los 8 servicios).
-2. Login en el backoffice y quitar `costo`/`estado` de su formulario de orden (hoy recibe 400).
-3. Reservas desde el portal de clientes sin sesión.
-4. Deploy (aún no: el usuario quiere solo local por ahora).
+## Siguiente paso: v1 del sistema de gestión
+Plan completo en **`docs/PLAN-V1.md`**. Empezar por la **Fase 1, punto 1: reservas sin sesión** desde el portal
+(`POST /api/reservas` público con límite de peticiones). Con pruebas Jest y carpeta de Postman.
+
+## Trabajar desde el celular (sesión en la nube)
+Prompt sugerido para abrir la sesión:
+> Lee HANDOFF.md, CLAUDE.md, docs/estado.md y docs/PLAN-V1.md. Haz la Fase 1 punto 1 del plan con sus pruebas.
+> Cuando `npm test` esté en verde, haz commit y push a una rama nueva y abre un PR a main.
+
+- Sin MySQL en la nube: `npm test` basta (repositorios simulados). Para probar contra la base real, hacerlo en la PC.
+- La exposición del sábado no depende de esto: `main` queda estable; lo nuevo va en ramas con PR.
 
 ## Pendientes conocidos
 - Colección `kodo-motor-backend` con datos fijos (409 si se repite).
