@@ -11,7 +11,7 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 1. Exposición de los 4 servicios del grupo (puntos extra), con el laboratorio de `kodo-motors-expo` (`/laboratorio`).
 2. Sistema de gestión completo con la idea "Hack The Box".
 3. Login en el backoffice y quitar `costo`/`estado` de su formulario de orden (hoy recibe 400).
-4. Reservas desde el portal de clientes sin sesión.
+4. Backoffice: login y pantallas (Plan v1, Fase 3).
 
 ## Hecho
 ### 2026-11-26 · Migración
@@ -74,6 +74,28 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 - Guion reescrito por integrante; `docs/MANUAL.md` y `HANDOFF.md` para el equipo y para retomar en la nube.
 - Repos en GitHub: `PieroBaP/kodo-motors-expo-backend` y `PieroBaP/kodo-motors-expo` (identidad universitaria).
 
+### 2026-11-29 · Plan v1 · Reservas sin sesión
+- `GET /api/publico/disponibilidad` y `POST /api/publico/reservas` para el portal: sin token y sin datos de otros clientes.
+  Reutiliza cliente por celular y auto por placa; una placa registrada solo se agenda con el celular de su dueño.
+  Todo se revisa antes de crear; cliente + vehículo + reserva en una transacción. Límite 10/15 min por IP.
+- Pruebas: 1009 en verde (21 nuevas). "Romper a propósito": quitar la regla de la placa o la de la hora tomada → fallan.
+- Postman: `postman/kodo-portal-publico.postman_collection.json` (20 aserciones, verde 2 veces contra MariaDB).
+  Docs: `docs/API-PORTAL-PUBLICO.md`.
+- MySQL de XAMPP se volvió a cortar: tablas Aria del sistema reparadas (respaldo en `C:/xampp/mysql/data/mysql.respaldo-2026-11-29`)
+  y permisos de `kodo_api`/`pma` restaurados.
+
+### 2026-11-29 · Plan v1 · Fase 2 · Portal de clientes
+- Repo `jcondori-ucal/frontend`, rama local `feat/portal-reserva-publica` (sin commit: lo sube el usuario).
+- Reservar: usa `/api/publico/*`; turnos cada 30 min según horario de la sede y duración del servicio; ya no muestra los
+  vehículos de otros clientes ni exige placa registrada; errores de validación legibles (antes "[object Object]").
+- Mi vehículo: solo datos reales del seguimiento por placa; sin técnico, km, ETA ni repuestos inventados.
+- Vitest agregado al portal (12 pruebas de `lib/`), `tsc` y `next build` OK. Probado en el navegador contra la API real:
+  reserva WEB-518 creada (email en minúsculas, hora marcada ocupada) y seguimiento de ABC-123.
+
+### 2026-11-29 · Satisfacción pública
+- `GET /api/publico/satisfaccion` (total, promedio, % que recomienda; sin comentarios). La portada del portal lo usa en
+  lugar de `GET /api/encuestas`: el portal ya no hace ninguna llamada con 401. Jest 1012 en verde; Postman 23 aserciones.
+
 ## Roto / bloqueado
 - El backoffice no puede crear órdenes (envía `costo` y `estado`) ni ver nada protegido (no tiene login).
 
@@ -97,7 +119,6 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 - Para correr todas las colecciones seguidas en local hace falta `LIMITE_PETICIONES` alto (el límite de 300/15 min las corta).
 - ? README general sigue hablando de 61 pruebas y `test-suite.js`.
 - `bajo_stock=1` pasa la validación pero el repositorio solo reconoce `'true'`.
-- Reservas desde el portal de clientes (sin sesión de personal).
 
 ## Cómo probar
 1. `.env` desde `.env.example` (generar `JWT_SECRET`).

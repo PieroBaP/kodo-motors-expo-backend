@@ -15,8 +15,9 @@ sin login ni pantallas para la mitad de los servicios.
 > curso? Hasta decidirlo, las fases 2 y 3 se trabajan en forks propios.
 
 ## Fase 1 · Backend listo para el portal (1–2 días)
-1. **Reservas sin sesión** desde el portal: `POST /api/reservas` público con límite de peticiones, crea o reutiliza el
-   cliente por teléfono y su vehículo por placa. Sin exponer datos de otros clientes.
+1. ✅ **Reservas sin sesión** desde el portal (2026-11-29, `docs/API-PORTAL-PUBLICO.md`): `POST /api/publico/reservas` y
+   `GET /api/publico/disponibilidad`, con límite de peticiones; crea o reutiliza el cliente por teléfono y su vehículo
+   por placa. Sin exponer datos de otros clientes.
 2. Arreglos conocidos: `bajo_stock=1` en repuestos, paginación en SQL en los listados antiguos, README actualizado.
 3. Recuperar contraseña (enlace por email con token de un solo uso y vencimiento corto).
 4. Aviso de privacidad y consentimiento al registrar clientes (Ley 29733): campo `acepta_privacidad` y fecha.
@@ -24,9 +25,12 @@ sin login ni pantallas para la mitad de los servicios.
 **Hecho cuando:** pruebas Jest + carpeta de Postman de cada punto en verde; el portal reserva de punta a punta.
 
 ## Fase 2 · Portal de clientes (1–2 días)
-1. Reserva real contra la API (5 pasos) con mensajes de error del backend visibles.
-2. "Mi vehículo" conectado a `GET /api/ordenes/placa/:placa` (seguimiento público mínimo).
-3. Catálogo y sedes desde la API (ya públicos).
+1. ✅ Reserva real contra la API (5 pasos) con mensajes de error del backend visibles (2026-11-29).
+2. ✅ "Mi vehículo" conectado a `GET /api/ordenes/placa/:placa` (seguimiento público mínimo, sin datos inventados).
+3. ✅ Catálogo y sedes desde la API (ya públicos).
+4. ✅ La portada usa `GET /api/publico/satisfaccion` (solo el promedio): ya no hay llamadas con 401 en el portal.
+
+> Trabajo en `jcondori-ucal/frontend`, rama local `feat/portal-reserva-publica` (en `Downloads/kodo-originales/frontend`).
 
 **Hecho cuando:** reservar y consultar por placa funcionan sin iniciar sesión, en celular.
 
