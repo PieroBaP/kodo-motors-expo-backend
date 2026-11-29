@@ -11,7 +11,7 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 1. Exposición de los 4 servicios del grupo (puntos extra), con el laboratorio de `kodo-motors-expo` (`/laboratorio`).
 2. Sistema de gestión completo con la idea "Hack The Box".
 3. Login en el backoffice y quitar `costo`/`estado` de su formulario de orden (hoy recibe 400).
-4. Reservas desde el portal de clientes sin sesión.
+4. Backoffice: login y pantallas (Plan v1, Fase 3).
 
 ## Hecho
 ### 2026-11-26 · Migración
@@ -71,11 +71,50 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 
 ### 2026-11-27 · Exposición y repos
 - Laboratorio en `kodo-motors-expo/laboratorio` con los 4 servicios del grupo: código real por capas y 19 retos contra la API real.
-- Guion reescrito por integrante; `docs/MANUAL.md` y `HANDOFF.md` para el equipo y para retomar en la nube.
+- Guion reescrito por integrante; `docs/MANUAL.md` para el equipo.
 - Repos en GitHub: `PieroBaP/kodo-motors-expo-backend` y `PieroBaP/kodo-motors-expo` (identidad universitaria).
 
+### 2026-11-29 · Plan v1 · Reservas sin sesión
+- `GET /api/publico/disponibilidad` y `POST /api/publico/reservas` para el portal: sin token y sin datos de otros clientes.
+  Reutiliza cliente por celular y auto por placa; una placa registrada solo se agenda con el celular de su dueño.
+  Todo se revisa antes de crear; cliente + vehículo + reserva en una transacción. Límite 10/15 min por IP.
+- Pruebas: 1009 en verde (21 nuevas). "Romper a propósito": quitar la regla de la placa o la de la hora tomada → fallan.
+- Postman: `postman/kodo-portal-publico.postman_collection.json` (20 aserciones, verde 2 veces contra MariaDB).
+  Docs: `docs/API-PORTAL-PUBLICO.md`.
+- MySQL de XAMPP se volvió a cortar: tablas Aria del sistema reparadas (respaldo en `C:/xampp/mysql/data/mysql.respaldo-2026-11-29`)
+  y permisos de `kodo_api`/`pma` restaurados.
+
+### 2026-11-29 · Plan v1 · Fase 2 · Portal de clientes
+- Repo `jcondori-ucal/frontend`, rama local `feat/portal-reserva-publica` (sin commit: lo sube el usuario).
+- Reservar: usa `/api/publico/*`; turnos cada 30 min según horario de la sede y duración del servicio; ya no muestra los
+  vehículos de otros clientes ni exige placa registrada; errores de validación legibles (antes "[object Object]").
+- Mi vehículo: solo datos reales del seguimiento por placa; sin técnico, km, ETA ni repuestos inventados.
+- Vitest agregado al portal (12 pruebas de `lib/`), `tsc` y `next build` OK. Probado en el navegador contra la API real:
+  reserva WEB-518 creada (email en minúsculas, hora marcada ocupada) y seguimiento de ABC-123.
+
+### 2026-11-29 · Satisfacción pública
+- `GET /api/publico/satisfaccion` (total, promedio, % que recomienda; sin comentarios). La portada del portal lo usa en
+  lugar de `GET /api/encuestas`: el portal ya no hace ninguna llamada con 401. Jest 1012 en verde; Postman 23 aserciones.
+
+### 2026-11-29 · Plan v1 · Fase 3 · Backoffice
+- Repo `PieroBaP/backoffice`, rama `feat/v1-backoffice`. Login con JWT en memoria + renovación por cookie (F5 no
+  cierra sesión), menú y pantallas según rol (`lib/permisos.ts`, espejo de `src/config/permisos.js`).
+- Órdenes: se abre desde una reserva confirmada o directa, sin `costo` ni `estado`; avanza una etapa a la vez;
+  repuestos (solo compatibles), pagos, aprobar/rechazar/reembolsar; no ofrece "entregar" con saldo.
+- Agenda real: reservas por fecha/sede/estado; confirmar o cancelar las del portal.
+- Pantallas nuevas: clientes, vehículos, cotizaciones, pruebas de manejo, recordatorios, promociones y usuarios
+  (componente genérico `PantallaRecurso`).
+- La API no responde con un solo formato: reservas anidadas y repuestos/catálogo/encuestas en camelCase. El
+  backoffice lo normaliza en `lib/normalizar.ts` (antes la agenda y los KPIs salían vacíos).
+- Vitest: 32 pruebas. `tsc` y `next build` OK. Recorrido en navegador contra MariaDB: login, crear asesor, cliente,
+  vehículo, cotización, recordatorio, prueba de manejo, reserva del portal → confirmar → orden con promoción →
+  repuesto → cobro → entrega (S/ 380 − 10 % + S/ 45 = S/ 387). Sin errores JS ni 4xx inesperados.
+- Portal (`PieroBaP/frontend`, rama `feat/v1-portal`): el catálogo mostraba "NaN" porque la API envía `precioUsd`.
+- Backend: `bajo_stock=1` ya filtra (antes solo `'true'`). Jest 1018 en verde. Newman: 6 colecciones, 433
+  aserciones en verde (con `--env-var adminEmail=… adminPassword=…`).
+
 ## Roto / bloqueado
-- El backoffice no puede crear órdenes (envía `costo` y `estado`) ni ver nada protegido (no tiene login).
+- Nada conocido para la v1.
 
 ## Decisiones
 - Se conserva el historial del repo del curso para mantener la autoría de cada integrante.
@@ -96,8 +135,9 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
   encuesta o si se corre dos veces. Generar datos únicos como hace la colección de clientes y vehículos.
 - Para correr todas las colecciones seguidas en local hace falta `LIMITE_PETICIONES` alto (el límite de 300/15 min las corta).
 - ? README general sigue hablando de 61 pruebas y `test-suite.js`.
-- `bajo_stock=1` pasa la validación pero el repositorio solo reconoce `'true'`.
-- Reservas desde el portal de clientes (sin sesión de personal).
+- El backoffice entra por el proxy de Next: para la API todo el personal es **una sola IP**, y el límite general
+  (`LIMITE_PETICIONES`, 300/15 min) puede cortar la sesión en una demo larga. Para la demo: `LIMITE_PETICIONES=3000`.
+  Definitivo: probar `TRUST_PROXY=1` para que cuente la IP real que manda el proxy.
 
 ## Cómo probar
 1. `.env` desde `.env.example` (generar `JWT_SECRET`).
@@ -108,4 +148,4 @@ cotizaciones y recordatorios** (pruebas de manejo existe en la API pero no se ex
 5. Concurrencia real: `npm run test:bd` (usa la base del `.env`; crea y borra sus propios datos).
 
 ## Cómo retomar
-`npm ci && npm test`, luego leer `CLAUDE.md` y `docs/SEGURIDAD.md`.
+`npm ci && npm test`, luego leer `docs/SEGURIDAD.md`.
